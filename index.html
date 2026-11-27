@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Noi del Ss. Sacramento</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#5A0E1B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icon-192x192.png">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background-color: #5A0E1B; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    
+    #app-frame {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      z-index: 1;
+    }
+
+    #install-box {
+      display: none;
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92%;
+      max-width: 400px;
+      background: linear-gradient(135deg, #5A0E1B, #3D0811);
+      color: #F3E5AB;
+      border: 2px solid #D4AF37;
+      border-radius: 16px;
+      padding: 14px 16px;
+      z-index: 9999;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    #install-box img { width: 46px; height: 46px; border-radius: 12px; border: 1.5px solid #D4AF37; }
+    #install-text { flex: 1; }
+    #install-text strong { display: block; font-size: 14px; color: #FFFFFF; margin-bottom: 2px; }
+    #install-text span { font-size: 12px; color: #F3E5AB; }
+    #btn-install {
+      background: linear-gradient(180deg, #E5C158, #C59B27);
+      color: #2A050B;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="install-box">
+    <img src="icon-192x192.png" alt="Stemma">
+    <div id="install-text">
+      <strong>Noi del Ss. Sacramento</strong>
+      <span>Installa l'app sul telefono</span>
+    </div>
+    <button id="btn-install">INSTALLA</button>
+  </div>
+
+  <iframe id="app-frame" src="INSERISCI_QUI_IL_TUO_LINK_EXEC" allow="camera; microphone; geolocation"></iframe>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+
+    let deferredPrompt;
+    const installBox = document.getElementById('install-box');
+    const btnInstall = document.getElementById('btn-install');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBox.style.display = 'flex';
+    });
+
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        installBox.style.display = 'none';
+      }
+      deferredPrompt = null;
+    });
+  </script>
+</body>
+</html>
