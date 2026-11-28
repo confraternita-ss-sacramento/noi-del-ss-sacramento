@@ -93,13 +93,6 @@
   <iframe id="app-frame" src="https://script.google.com/macros/s/AKfycbxTkPv2lZWqIBz-rpwH2M-EawVrZgvbiZ03jxq4H20kAV4-KUK5__griyF4pVk-UumZ/exec" allow="camera; microphone; geolocation"></iframe>
 
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js');
-      });
-    }
-
-    // Spegne il pallino rosso sull'icona quando si apre l'app
     function pulisciBadge() {
       if ('clearAppBadge' in navigator) {
         navigator.clearAppBadge().catch(() => {});
@@ -110,7 +103,6 @@
       if (document.visibilityState === 'visible') pulisciBadge();
     });
 
-    // Gestione installazione PWA
     let deferredPrompt;
     const installBox = document.getElementById('install-box');
     const btnInstall = document.getElementById('btn-install');
@@ -131,7 +123,6 @@
       deferredPrompt = null;
     });
 
-    // Inizializzazione OneSignal
     const notifyBox = document.getElementById('notify-box');
     const btnNotify = document.getElementById('btn-notify');
     const btnCloseNotify = document.getElementById('btn-close-notify');
@@ -140,6 +131,8 @@
     OneSignalDeferred.push(async function(OneSignal) {
       await OneSignal.init({
         appId: "c4e0fec7-c36b-4616-8971-254271b742a2",
+        serviceWorkerParam: { scope: "/noi-del-ss-sacramento/" },
+        serviceWorkerPath: "/noi-del-ss-sacramento/sw.js"
       });
 
       if (!OneSignal.Notifications.permission && Notification.permission !== 'denied') {
