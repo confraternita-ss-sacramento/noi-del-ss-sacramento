@@ -6,7 +6,7 @@
   <title>Noi del Ss. Sacramento</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#5A0E1B">
-  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="icon-192x192.png">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -132,7 +132,7 @@
       await OneSignal.init({
         appId: "c4e0fec7-c36b-4616-8971-254271b742a2",
         serviceWorkerParam: { scope: "/noi-del-ss-sacramento/" },
-        serviceWorkerPath: "/noi-del-ss-sacramento/sw.js"
+        serviceWorkerPath: "noi-del-ss-sacramento/OneSignalSDKWorker.js"
       });
 
       if (!OneSignal.Notifications.permission && Notification.permission !== 'denied') {
