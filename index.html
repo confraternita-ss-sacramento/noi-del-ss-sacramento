@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="icon-192x192.png">
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { width: 100%; height: 100%; overflow: hidden; background-color: #5A0E1B; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -23,7 +24,7 @@
       z-index: 1;
     }
 
-    #install-box {
+    .floating-box {
       display: none;
       position: fixed;
       bottom: 22px;
@@ -42,15 +43,15 @@
       justify-content: space-between;
       gap: 12px;
     }
-    #install-box img { width: 46px; height: 46px; border-radius: 12px; border: 1.5px solid #D4AF37; }
-    #install-text { flex: 1; }
-    #install-text strong { display: block; font-size: 14px; color: #FFFFFF; margin-bottom: 2px; }
-    #install-text span { font-size: 12px; color: #F3E5AB; }
-    #btn-install {
+    .floating-box img { width: 46px; height: 46px; border-radius: 12px; border: 1.5px solid #D4AF37; }
+    .floating-text { flex: 1; }
+    .floating-text strong { display: block; font-size: 14px; color: #FFFFFF; margin-bottom: 2px; }
+    .floating-text span { font-size: 12px; color: #F3E5AB; }
+    .btn-gold {
       background: linear-gradient(180deg, #E5C158, #C59B27);
       color: #2A050B;
       border: none;
-      padding: 10px 16px;
+      padding: 10px 14px;
       border-radius: 10px;
       font-weight: 800;
       font-size: 13px;
@@ -58,22 +59,38 @@
       white-space: nowrap;
       box-shadow: 0 2px 6px rgba(0,0,0,0.3);
     }
+    .btn-close {
+      background: transparent;
+      border: none;
+      color: #F3E5AB;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px;
+    }
   </style>
 </head>
 <body>
 
-  <div id="install-box">
+  <div id="install-box" class="floating-box">
     <img src="icon-192x192.png" alt="Stemma">
-    <div id="install-text">
+    <div class="floating-text">
       <strong>Noi del Ss. Sacramento</strong>
       <span>Installa l'app sul telefono</span>
     </div>
-    <button id="btn-install">INSTALLA</button>
+    <button id="btn-install" class="btn-gold">INSTALLA</button>
+  </div>
+
+  <div id="notify-box" class="floating-box" style="z-index: 9998;">
+    <img src="icon-192x192.png" alt="Stemma">
+    <div class="floating-text">
+      <strong>Avvisi della Confraternita</strong>
+      <span>Ricevi il pallino rosso sull'icona</span>
+    </div>
+    <button id="btn-notify" class="btn-gold">🔔 ATTIVA</button>
+    <button id="btn-close-notify" class="btn-close" aria-label="Chiudi">✕</button>
   </div>
 
   <iframe id="app-frame" src="https://script.google.com/macros/s/AKfycbxTkPv2lZWqIBz-rpwH2M-EawVrZgvbiZ03jxq4H20kAV4-KUK5__griyF4pVk-UumZ/exec" allow="camera; microphone; geolocation"></iframe>
-
-
 
   <script>
     if ('serviceWorker' in navigator) {
@@ -82,6 +99,18 @@
       });
     }
 
+    // Spegne il pallino rosso sull'icona quando si apre l'app
+    function pulisciBadge() {
+      if ('clearAppBadge' in navigator) {
+        navigator.clearAppBadge().catch(() => {});
+      }
+    }
+    window.addEventListener('load', pulisciBadge);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') pulisciBadge();
+    });
+
+    // Gestione installazione PWA
     let deferredPrompt;
     const installBox = document.getElementById('install-box');
     const btnInstall = document.getElementById('btn-install');
@@ -100,6 +129,31 @@
         installBox.style.display = 'none';
       }
       deferredPrompt = null;
+    });
+
+    // Inizializzazione OneSignal
+    const notifyBox = document.getElementById('notify-box');
+    const btnNotify = document.getElementById('btn-notify');
+    const btnCloseNotify = document.getElementById('btn-close-notify');
+
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "c4e0fec7-c36b-4616-8971-254271b742a2",
+      });
+
+      if (!OneSignal.Notifications.permission && Notification.permission !== 'denied') {
+        notifyBox.style.display = 'flex';
+      }
+
+      btnNotify.addEventListener('click', async () => {
+        await OneSignal.Notifications.requestPermission();
+        notifyBox.style.display = 'none';
+      });
+
+      btnCloseNotify.addEventListener('click', () => {
+        notifyBox.style.display = 'none';
+      });
     });
   </script>
 </body>
