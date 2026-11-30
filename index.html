@@ -107,10 +107,23 @@
     const installBox = document.getElementById('install-box');
     const btnInstall = document.getElementById('btn-install');
 
+       let deferredPrompt = null;
+    const installBox = document.getElementById('install-box');
+    const btnInstall = document.getElementById('btn-install');
+    const notifyBox = document.getElementById('notify-box');
+    const btnNotify = document.getElementById('btn-notify');
+    const btnCloseNotify = document.getElementById('btn-close-notify');
+
+    function mostraInstallSePronto() {
+      if (deferredPrompt && notifyBox.style.display !== 'flex') {
+        installBox.style.display = 'flex';
+      }
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      installBox.style.display = 'flex';
+      mostraInstallSePronto();
     });
 
     btnInstall.addEventListener('click', async () => {
@@ -123,10 +136,6 @@
       deferredPrompt = null;
     });
 
-    const notifyBox = document.getElementById('notify-box');
-    const btnNotify = document.getElementById('btn-notify');
-    const btnCloseNotify = document.getElementById('btn-close-notify');
-
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
       await OneSignal.init({
@@ -136,18 +145,24 @@
       });
 
       if (!OneSignal.Notifications.permission && Notification.permission !== 'denied') {
+        installBox.style.display = 'none';
         notifyBox.style.display = 'flex';
+      } else {
+        mostraInstallSePronto();
       }
-
-      btnNotify.addEventListener('click', async () => {
-        await OneSignal.Notifications.requestPermission();
-        notifyBox.style.display = 'none';
-      });
-
-      btnCloseNotify.addEventListener('click', () => {
-        notifyBox.style.display = 'none';
-      });
     });
+
+    btnNotify.addEventListener('click', async () => {
+      await OneSignal.Notifications.requestPermission();
+      notifyBox.style.display = 'none';
+      mostraInstallSePronto();
+    });
+
+    btnCloseNotify.addEventListener('click', () => {
+      notifyBox.style.display = 'none';
+      mostraInstallSePronto();
+    });
+
   </script>
 </body>
 </html>
