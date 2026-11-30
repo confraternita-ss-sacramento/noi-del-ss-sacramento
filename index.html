@@ -132,7 +132,7 @@
       await OneSignal.init({
         appId: "c4e0fec7-c36b-4616-8971-254271b742a2",
         serviceWorkerParam: { scope: "/noi-del-ss-sacramento/" },
-        serviceWorkerPath: "noi-del-ss-sacramento/OneSignalSDKWorker.js"
+        serviceWorkerPath: "/noi-del-ss-sacramento/OneSignalSDKWorker.js"
       });
 
       if (!OneSignal.Notifications.permission && Notification.permission !== 'denied') {
