@@ -103,11 +103,7 @@
       if (document.visibilityState === 'visible') pulisciBadge();
     });
 
-    let deferredPrompt;
-    const installBox = document.getElementById('install-box');
-    const btnInstall = document.getElementById('btn-install');
-
-       let deferredPrompt = null;
+    let deferredPrompt = null;
     const installBox = document.getElementById('install-box');
     const btnInstall = document.getElementById('btn-install');
     const notifyBox = document.getElementById('notify-box');
@@ -152,8 +148,10 @@
       }
     });
 
-    btnNotify.addEventListener('click', async () => {
-      await OneSignal.Notifications.requestPermission();
+    btnNotify.addEventListener('click', () => {
+      OneSignalDeferred.push(async function(OneSignal) {
+        await OneSignal.Notifications.requestPermission();
+      });
       notifyBox.style.display = 'none';
       mostraInstallSePronto();
     });
