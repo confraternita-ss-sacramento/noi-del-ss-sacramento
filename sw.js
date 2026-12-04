@@ -1,6 +1,6 @@
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 
-const CACHE_NAME = 'noi-ss-sacramento-v3';
+const CACHE_NAME = 'noi-ss-sacramento-v4';
 const ASSETS = [
   './',
   './index.html',
