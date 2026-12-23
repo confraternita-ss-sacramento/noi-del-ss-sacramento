@@ -161,6 +161,16 @@
       notifyBox.style.display = 'none';
       mostraInstallSePronto();
     });
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.tipo === 'ONESIGNAL_LOGIN' && event.data.externalId) {
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+          try {
+            await OneSignal.login(String(event.data.externalId));
+          } catch (e) {}
+        });
+      }
+    });
 
   </script>
 </body>
