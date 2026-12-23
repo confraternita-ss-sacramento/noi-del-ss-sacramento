@@ -164,11 +164,12 @@
     window.addEventListener('message', (event) => {
       if (event.data && event.data.tipo === 'ONESIGNAL_LOGIN' && event.data.externalId) {
         window.OneSignalDeferred = window.OneSignalDeferred || [];
-        OneSignalDeferred.push(async function(OneSignal) {
+               OneSignalDeferred.push(function(OneSignal) {
           try {
-            await OneSignal.login(String(event.data.externalId));
+            OneSignal.User.addTag("confratello", String(event.data.externalId));
           } catch (e) {}
         });
+
       }
     });
 
