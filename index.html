@@ -172,20 +172,20 @@
 
       }
     });
-    let waRecorder = null, waChunks = [], waStream = null;
+        let waRecorder = null, waChunks = [], waStream = null, waSender = null;
     window.addEventListener('message', async (event) => {
       if (!event.data || !event.data.type) return;
-      const frame = document.getElementById('app-frame');
       if (event.data.type === 'WA_REC_START') {
+        waSender = event.source;
         try {
           waStream = await navigator.mediaDevices.getUserMedia({ audio: true });
           waRecorder = new MediaRecorder(waStream);
           waChunks = [];
           waRecorder.ondataavailable = (e) => { if (e.data.size > 0) waChunks.push(e.data); };
           waRecorder.start();
-          frame.contentWindow.postMessage({ type: 'WA_REC_STARTED' }, '*');
+          if (waSender) waSender.postMessage({ type: 'WA_REC_STARTED' }, '*');
         } catch (err) {
-          frame.contentWindow.postMessage({ type: 'WA_REC_ERROR', error: 'Permesso microfono negato sul dispositivo' }, '*');
+          if (waSender) waSender.postMessage({ type: 'WA_REC_ERROR', error: 'Permesso microfono negato: ' + err.message }, '*');
         }
       } else if (event.data.type === 'WA_REC_STOP') {
         if (!waRecorder) return;
@@ -195,7 +195,7 @@
           const reader = new FileReader();
           reader.onloadend = () => {
             const b64 = reader.result.split(',')[1];
-            frame.contentWindow.postMessage({ type: 'WA_REC_DATA', b64: b64, mime: mime }, '*');
+            if (waSender) waSender.postMessage({ type: 'WA_REC_DATA', b64: b64, mime: mime }, '*');
           };
           reader.readAsDataURL(blob);
           if (waStream) waStream.getTracks().forEach(t => t.stop());
@@ -209,6 +209,7 @@
         if (waStream) waStream.getTracks().forEach(t => t.stop());
       }
     });
+
   </script>
 </body>
 </html>
